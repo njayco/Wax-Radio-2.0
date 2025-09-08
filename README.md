@@ -199,19 +199,36 @@ npm run db:migrate:local
 - **Frontend**: ✅ Mobile-first PWA with full radio interface
 - **Last Updated**: September 8, 2025
 
-## 🎵 Demo Track
-The application features:
-- **"Grateful to Be Alive" by Naww G** - Complete hip-hop track with custom album artwork
-- **Direct Spotify integration** - "Add to Playlist" button links to: https://open.spotify.com/track/3G6Yjh5IzRdk7VMHO9vz4K
-- **Stable playback experience** - No flickering or auto-advancing tracks
-- **Manual controls** - User-controlled play/pause and track progression
-- **95° heat score** - Demonstrating the community voting system
+## 🎵 Demo Tracks
+The application features two demo tracks showcasing different scenarios:
+
+### Track 1: "Grateful to Be Alive" by Naww G 
+- **Released track** with full Spotify integration
+- **Spotify track link**: https://open.spotify.com/track/3G6Yjh5IzRdk7VMHO9vz4K
+- **Artist profile**: https://open.spotify.com/artist/3gDUlEodRJdrSKP9BqkqiI
+- **Mountain-themed album artwork** with purple/gold gradients
+- **95° heat score** - High community rating
+
+### Track 2: "N08 Freestyle" by System The One
+- **Unreleased track** demonstrating unreleased music support  
+- **No Spotify track link** - Shows "View Artist" instead of "Add to Playlist"
+- **Artist profile**: https://open.spotify.com/artist/5pKpVqb0Hoz84sJZySk8U8
+- **Dark, moody album artwork** with red pill aesthetic
+- **88° heat score** - Strong underground following
 
 ## 🎧 User Experience Improvements
-- ✅ **Fixed flickering issue** - Track loads once and stays stable
-- ✅ **Manual playback control** - Users control when to play/pause
-- ✅ **Direct Spotify integration** - One-click access to add track to playlists
-- ✅ **Custom album artwork** - Naww G's mountain-themed design integrated
-- ✅ **Responsive controls** - Smooth voting and interaction feedback
+- ✅ **Optimized mobile layout** - All controls fit on one screen without scrolling
+- ✅ **Smart voting behavior** - Upvote plays full song, downvote skips to next
+- ✅ **Track cycling** - Two demo tracks that alternate automatically
+- ✅ **Spotify integration** - Released tracks link to Spotify, unreleased link to artist profile
+- ✅ **Responsive design** - Scales perfectly on different mobile screen sizes
+- ✅ **Visual feedback** - Clear notifications for all user actions
 
-Ready to experience stable underground music discovery! 🔥
+## 🎮 Interactive Features
+- **👍 Upvote Behavior**: When you like a track, timer shows ∞ and plays full song
+- **👎 Downvote Behavior**: When you dislike a track, automatically loads next track
+- **🔄 Track Switching**: Cycles between "Grateful to Be Alive" and "N08 Freestyle"
+- **🎧 Dual Scenarios**: Experience both released (Spotify link) and unreleased (artist profile) tracks
+- **📱 Mobile Optimized**: Everything fits on screen - no scrolling needed
+
+Ready to experience the future of underground music discovery! 🔥
