@@ -7,7 +7,7 @@
 
 ## 🌐 URLs
 - **Development**: https://3000-ix5900cj44cjsok3hjj8u-6532622b.e2b.dev
-- **GitHub**: (Coming soon - awaiting repository setup)
+- **GitHub**: https://github.com/njayco/Wax-Radio-2.0
 
 ## 🔥 Currently Completed Features
 
