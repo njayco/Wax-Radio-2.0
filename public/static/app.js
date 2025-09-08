@@ -32,21 +32,35 @@ class WaxRadio {
 
   setupAudioPlayer() {
     this.audioPlayer.addEventListener('loadeddata', () => {
-      // Don't auto-start timer, let user control playback
+      console.log('Audio loaded successfully:', this.currentTrack?.title);
       this.updatePlayButton();
     });
 
     this.audioPlayer.addEventListener('ended', () => {
-      // Don't auto-advance, just stop and reset
+      console.log('Audio ended');
       this.isPlaying = false;
       this.audioPlayer.currentTime = 0;
       this.updatePlayButton();
       this.stopTimer();
+      
+      // Auto-advance to next track when song ends
+      setTimeout(() => {
+        this.nextTrack();
+      }, 1000);
     });
 
-    this.audioPlayer.addEventListener('error', () => {
-      console.error('Audio playback error');
-      showError('Audio playback failed');
+    this.audioPlayer.addEventListener('error', (e) => {
+      console.error('Audio playback error:', e, 'Track:', this.currentTrack?.title);
+      showError(`Audio playback failed for ${this.currentTrack?.title || 'track'}`);
+      
+      // Try to load next track on error
+      setTimeout(() => {
+        this.nextTrack();
+      }, 2000);
+    });
+
+    this.audioPlayer.addEventListener('canplay', () => {
+      console.log('Audio can play:', this.currentTrack?.title);
     });
   }
 
@@ -81,14 +95,24 @@ class WaxRadio {
     try {
       showLoading(true);
       
-      // Set headers to avoid repeating the same track
-      const headers = { 'x-user-id': this.userId };
+      // Set headers to avoid repeating the same track  
+      const config = {
+        headers: {
+          'x-user-id': this.userId
+        }
+      };
+      
       if (this.currentTrack && this.currentTrack.id) {
-        headers['x-last-track-id'] = this.currentTrack.id;
+        config.headers['x-last-track-id'] = this.currentTrack.id.toString();
+        console.log('Loading next track, excluding ID:', this.currentTrack.id, 'Title:', this.currentTrack.title);
+      } else {
+        console.log('Loading first track');
       }
       
       // Load a demo track (will cycle between available tracks)
-      const response = await axios.get('/api/radio/next', { headers });
+      const response = await axios.get('/api/radio/next', config);
+      console.log('Loaded track:', response.data.title, 'ID:', response.data.id);
+      
       this.currentTrack = response.data;
       
       this.updateUI();
@@ -151,10 +175,19 @@ class WaxRadio {
 
   loadAudio() {
     if (this.audioPlayer && this.currentTrack?.mp3_url) {
-      // For demo purposes, we'll use a placeholder audio file
-      // In production, this would be the actual MP3 URL from R2 storage
-      this.audioPlayer.src = this.currentTrack.mp3_url || '/static/audio/placeholder.mp3';
+      console.log('Loading audio:', this.currentTrack.mp3_url);
+      
+      // Stop current audio if playing
+      this.audioPlayer.pause();
+      this.audioPlayer.currentTime = 0;
+      this.isPlaying = false;
+      
+      // Load new audio source
+      this.audioPlayer.src = this.currentTrack.mp3_url;
       this.audioPlayer.load();
+      
+      // Update play button state
+      this.updatePlayButton();
     }
   }
 
@@ -235,10 +268,10 @@ class WaxRadio {
           showSuccess('❤️ Track liked! Playing full song...');
         } else if (voteType === 'down') {
           // When disliked, advance to next track after 2 seconds
+          showSuccess('👎 Loading next track...');
           setTimeout(() => {
             this.nextTrack();
           }, 2000);
-          showSuccess('👎 Loading next track...');
         }
       }
     } catch (error) {
@@ -298,7 +331,9 @@ class WaxRadio {
   }
 
   nextTrack() {
-    // For demo, just restart the same track
+    console.log('Loading next track...');
+    
+    // Stop current playback
     this.stopTimer();
     
     if (this.audioPlayer) {
@@ -310,6 +345,9 @@ class WaxRadio {
     this.timeLeft = 30;
     this.updateTimer();
     this.updatePlayButton();
+    
+    // Load the next track
+    this.loadNextTrack();
   }
 
   previousTrack() {
