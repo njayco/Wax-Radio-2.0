@@ -226,9 +226,26 @@ The application features two demo tracks showcasing different scenarios:
 
 ## 🎮 Interactive Features
 - **👍 Upvote Behavior**: When you like a track, timer shows ∞ and plays full song
-- **👎 Downvote Behavior**: When you dislike a track, automatically loads next track
-- **🔄 Track Switching**: Cycles between "Grateful to Be Alive" and "N08 Freestyle"
+- **👎 Downvote Behavior**: When you dislike a track, automatically loads next track after 2 seconds
+- **🔄 Track Switching**: Properly cycles between "Grateful to Be Alive" and "N08 Freestyle"
 - **🎧 Dual Scenarios**: Experience both released (Spotify link) and unreleased (artist profile) tracks
 - **📱 Mobile Optimized**: Everything fits on screen - no scrolling needed
+- **🔊 Audio Loading**: Proper audio file loading with error handling and debugging
+- **▶️ Auto-Advance**: Tracks automatically advance when songs end or are disliked
+
+## 🔧 Track Switching Fix Applied
+- ✅ **Fixed N08 Freestyle loading issue** - Second track now properly loads after first track
+- ✅ **Improved audio handling** - Better error handling and loading states
+- ✅ **Enhanced debugging** - Console logging for track transitions
+- ✅ **Proper API headers** - Correct track ID exclusion for cycling
+- ✅ **Auto-advance behavior** - Songs advance naturally when ended or disliked
+
+## 🎵 How to Test Track Switching
+1. **Load the app** - First track loads automatically
+2. **Play the track** - Click play button to start audio
+3. **Vote down (👎)** - Watch it automatically switch to the other track after 2 seconds
+4. **Or wait for song to end** - Track will auto-advance to next song
+5. **Vote up (👍)** - Timer shows ∞ and plays full song without time limit
+6. **Use skip controls** - Forward/backward buttons to manually switch tracks
 
 Ready to experience the future of underground music discovery! 🔥
