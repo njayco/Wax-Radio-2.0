@@ -84,7 +84,7 @@ app.get('/', (c) => {
         <div className="playlist-section">
           <button className="playlist-add-btn" id="addToPlaylistBtn" onclick="addToSpotifyPlaylist()">
             <i className="fab fa-spotify"></i>
-            Add to Playlist
+            <span id="playlistBtnText">Add to Playlist</span>
           </button>
         </div>
 
@@ -244,58 +244,43 @@ app.get('/profile/:id', async (c) => {
 // Get random track for radio
 app.get('/api/radio/next', async (c) => {
   try {
-    const userId = c.req.header('x-user-id') || '1' // TODO: Get from auth
+    const userId = c.req.header('x-user-id') || '1'
+    const lastTrackId = c.req.header('x-last-track-id')
     
-    // Get user preferences
-    const userGenres = await c.env.DB.prepare(`
-      SELECT genre FROM user_genres WHERE user_id = ?
-    `).bind(userId).all()
+    // Get all available tracks, excluding the last played one to ensure variety
+    let query = `
+      SELECT t.*, u.display_name as artist_display_name, u.avatar_url, u.spotify_url as artist_spotify_url
+      FROM tracks t
+      JOIN users u ON t.artist_id = u.id
+      WHERE t.is_public = 1
+    `
+    const params = []
     
-    let track = null
-    
-    if (userGenres.results && userGenres.results.length > 0) {
-      const genres = userGenres.results.map((g: any) => g.genre)
-      const genrePlaceholders = genres.map(() => '?').join(',')
-      
-      // First try to get track from user's preferred genres that they haven't voted on
-      track = await c.env.DB.prepare(`
-        SELECT t.*, u.display_name as artist_display_name, u.avatar_url
-        FROM tracks t
-        JOIN users u ON t.artist_id = u.id
-        LEFT JOIN votes v ON t.id = v.track_id AND v.user_id = ?
-        WHERE t.is_public = 1 AND t.genre IN (${genrePlaceholders}) AND v.id IS NULL
-        ORDER BY RANDOM()
-        LIMIT 1
-      `).bind(userId, ...genres).first()
+    if (lastTrackId) {
+      query += ` AND t.id != ?`
+      params.push(lastTrackId)
     }
     
-    // If no preferred tracks available, get any track they haven't voted on
-    if (!track) {
-      track = await c.env.DB.prepare(`
-        SELECT t.*, u.display_name as artist_display_name, u.avatar_url
-        FROM tracks t
-        JOIN users u ON t.artist_id = u.id
-        LEFT JOIN votes v ON t.id = v.track_id AND v.user_id = ?
-        WHERE t.is_public = 1 AND v.id IS NULL
-        ORDER BY RANDOM()
-        LIMIT 1
-      `).bind(userId).first()
-    }
+    query += ` ORDER BY RANDOM() LIMIT 1`
     
-    // If still no track (user has voted on everything), reset and get any track
+    const track = await c.env.DB.prepare(query).bind(...params).first()
+    
     if (!track) {
-      track = await c.env.DB.prepare(`
-        SELECT t.*, u.display_name as artist_display_name, u.avatar_url
+      // Fallback to any track if no others available
+      const fallbackTrack = await c.env.DB.prepare(`
+        SELECT t.*, u.display_name as artist_display_name, u.avatar_url, u.spotify_url as artist_spotify_url
         FROM tracks t
         JOIN users u ON t.artist_id = u.id
         WHERE t.is_public = 1
         ORDER BY RANDOM()
         LIMIT 1
       `).first()
-    }
-    
-    if (!track) {
-      return c.json({ error: 'No tracks available in the database' }, 404)
+      
+      if (!fallbackTrack) {
+        return c.json({ error: 'No tracks available in the database' }, 404)
+      }
+      
+      return c.json(fallbackTrack)
     }
     
     return c.json(track)

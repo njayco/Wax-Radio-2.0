@@ -79,14 +79,17 @@ class WaxRadio {
 
   async loadDemoTrack() {
     try {
-      if (this.trackLoaded) return;
-      
       showLoading(true);
       
-      // Load the specific demo track
-      const response = await axios.get('/api/radio/next');
+      // Set headers to avoid repeating the same track
+      const headers = { 'x-user-id': this.userId };
+      if (this.currentTrack && this.currentTrack.id) {
+        headers['x-last-track-id'] = this.currentTrack.id;
+      }
+      
+      // Load a demo track (will cycle between available tracks)
+      const response = await axios.get('/api/radio/next', { headers });
       this.currentTrack = response.data;
-      this.trackLoaded = true;
       
       this.updateUI();
       this.loadAudio();
@@ -100,7 +103,8 @@ class WaxRadio {
   }
 
   async loadNextTrack() {
-    // For demo purposes, just reload the same track
+    // Reset voting state and load next track
+    this.resetVoteButtons();
     this.loadDemoTrack();
   }
 
@@ -113,10 +117,20 @@ class WaxRadio {
     const avatarEl = document.getElementById('artistAvatar');
     const heatScoreEl = document.getElementById('heatScore');
     const tempFillEl = document.getElementById('tempFill');
+    const playlistBtnTextEl = document.getElementById('playlistBtnText');
 
     if (titleEl) titleEl.textContent = this.currentTrack.title;
     if (artistEl) artistEl.textContent = this.currentTrack.artist_name;
     if (heatScoreEl) heatScoreEl.textContent = `${this.currentTrack.heat_score}°`;
+    
+    // Update playlist button text based on Spotify availability
+    if (playlistBtnTextEl) {
+      if (this.currentTrack.spotify_link) {
+        playlistBtnTextEl.textContent = 'Add to Playlist';
+      } else {
+        playlistBtnTextEl.textContent = 'View Artist';
+      }
+    }
     
     // Update heat indicator
     if (tempFillEl) {
@@ -129,8 +143,10 @@ class WaxRadio {
       avatarEl.style.backgroundImage = `url('${this.currentTrack.avatar_url}')`;
     }
 
-    // Reset vote buttons
+    // Reset vote buttons and timer
     this.resetVoteButtons();
+    this.timeLeft = 30;
+    this.updateTimer();
   }
 
   loadAudio() {
@@ -165,7 +181,7 @@ class WaxRadio {
   updateTimer() {
     const timerEl = document.getElementById('timerNumber');
     if (timerEl) {
-      timerEl.textContent = this.timeLeft;
+      timerEl.textContent = typeof this.timeLeft === 'number' ? this.timeLeft : this.timeLeft;
     }
   }
 
@@ -207,8 +223,23 @@ class WaxRadio {
           showCreditsEarned(response.data.creditsEarned);
         }
 
-        // Show vote confirmation without auto-advancing
+        // Show vote confirmation
         showSuccess(`Vote recorded! +${response.data.creditsEarned} credits`);
+        
+        // Handle voting behavior
+        if (voteType === 'up') {
+          // When liked, play full song (remove 30s limit)
+          this.stopTimer();
+          this.timeLeft = '∞';
+          this.updateTimer();
+          showSuccess('❤️ Track liked! Playing full song...');
+        } else if (voteType === 'down') {
+          // When disliked, advance to next track after 2 seconds
+          setTimeout(() => {
+            this.nextTrack();
+          }, 2000);
+          showSuccess('👎 Loading next track...');
+        }
       }
     } catch (error) {
       console.error('Error voting:', error);
@@ -363,18 +394,18 @@ function addToPlaylist() {
 
 function addToSpotifyPlaylist() {
   if (window.waxRadio && window.waxRadio.currentTrack) {
-    // Direct link to Spotify track
-    const spotifyUrl = window.waxRadio.currentTrack.spotify_link;
-    if (spotifyUrl) {
-      window.open(spotifyUrl, '_blank');
-      
-      // Optional: Record that user clicked to add to playlist
-      if (window.waxRadio.currentTrack.id) {
-        // You could add API call here to track playlist additions
-        showSuccess('Opening Spotify! Add this track to your playlist to earn credits.');
-      }
+    const track = window.waxRadio.currentTrack;
+    
+    if (track.spotify_link) {
+      // Track is available on Spotify - open track page
+      window.open(track.spotify_link, '_blank');
+      showSuccess('Opening Spotify track! Add to your playlist to earn credits.');
+    } else if (track.artist_spotify_url) {
+      // Track not on Spotify but artist has profile - open artist page
+      window.open(track.artist_spotify_url, '_blank');
+      showSuccess(`Opening ${track.artist_name}'s Spotify profile! This is an unreleased track - follow the artist for more music.`);
     } else {
-      showError('Spotify link not available for this track');
+      showError('Spotify link not available');
     }
   }
 }
