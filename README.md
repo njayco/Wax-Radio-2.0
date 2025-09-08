@@ -14,9 +14,10 @@
 ### ✅ Core Radio Experience
 - **Mobile-first Progressive Web App (PWA)** with native app-like experience
 - **Vinyl record interface** with spinning animation and heat indicator
-- **30-second music preview system** with automatic progression
+- **Stable demo track**: "Grateful to Be Alive" by Naww G with custom album artwork
+- **Manual playback control** - no auto-advancing or flickering
 - **Real-time heat score visualization** (30° - 110°) based on community votes
-- **Genre-based track recommendation** with fallback algorithm
+- **Spotify playlist integration** with direct "Add to Playlist" button
 
 ### ✅ Voting & Engagement System
 - **Upvote/Downvote functionality** with immediate heat score updates
@@ -198,12 +199,19 @@ npm run db:migrate:local
 - **Frontend**: ✅ Mobile-first PWA with full radio interface
 - **Last Updated**: September 8, 2025
 
-## 🎵 Sample Data
-The application comes pre-loaded with:
-- **4 sample users** (2 fans, 2 artists)
-- **4 sample tracks** across different genres (Hip-Hop, Indie Rock, Alternative)
-- **Sample votes and credits** demonstrating the heat score system
-- **User preferences** and genre associations
-- **Credit transactions** showing the reward system
+## 🎵 Demo Track
+The application features:
+- **"Grateful to Be Alive" by Naww G** - Complete hip-hop track with custom album artwork
+- **Direct Spotify integration** - "Add to Playlist" button links to: https://open.spotify.com/track/3G6Yjh5IzRdk7VMHO9vz4K
+- **Stable playback experience** - No flickering or auto-advancing tracks
+- **Manual controls** - User-controlled play/pause and track progression
+- **95° heat score** - Demonstrating the community voting system
 
-Ready to discover underground music! 🔥
+## 🎧 User Experience Improvements
+- ✅ **Fixed flickering issue** - Track loads once and stays stable
+- ✅ **Manual playback control** - Users control when to play/pause
+- ✅ **Direct Spotify integration** - One-click access to add track to playlists
+- ✅ **Custom album artwork** - Naww G's mountain-themed design integrated
+- ✅ **Responsive controls** - Smooth voting and interaction feedback
+
+Ready to experience stable underground music discovery! 🔥
