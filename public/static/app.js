@@ -9,6 +9,7 @@ class WaxRadio {
     this.isPlaying = false;
     this.userVote = null;
     this.userId = '1'; // TODO: Get from authentication
+    this.trackLoaded = false; // Prevent multiple loads
     
     this.init();
   }
@@ -20,8 +21,10 @@ class WaxRadio {
       this.setupAudioPlayer();
     }
 
-    // Load first track
-    this.loadNextTrack();
+    // Load the demo track once
+    if (!this.trackLoaded) {
+      this.loadDemoTrack();
+    }
 
     // Setup event listeners
     this.setupEventListeners();
@@ -29,16 +32,21 @@ class WaxRadio {
 
   setupAudioPlayer() {
     this.audioPlayer.addEventListener('loadeddata', () => {
-      this.startTimer();
+      // Don't auto-start timer, let user control playback
+      this.updatePlayButton();
     });
 
     this.audioPlayer.addEventListener('ended', () => {
-      this.nextTrack();
+      // Don't auto-advance, just stop and reset
+      this.isPlaying = false;
+      this.audioPlayer.currentTime = 0;
+      this.updatePlayButton();
+      this.stopTimer();
     });
 
     this.audioPlayer.addEventListener('error', () => {
       console.error('Audio playback error');
-      this.nextTrack();
+      showError('Audio playback failed');
     });
   }
 
@@ -69,22 +77,31 @@ class WaxRadio {
     });
   }
 
-  async loadNextTrack() {
+  async loadDemoTrack() {
     try {
+      if (this.trackLoaded) return;
+      
       showLoading(true);
       
+      // Load the specific demo track
       const response = await axios.get('/api/radio/next');
       this.currentTrack = response.data;
+      this.trackLoaded = true;
       
       this.updateUI();
       this.loadAudio();
       
       showLoading(false);
     } catch (error) {
-      console.error('Error loading next track:', error);
+      console.error('Error loading demo track:', error);
       showError('Failed to load track');
       showLoading(false);
     }
+  }
+
+  async loadNextTrack() {
+    // For demo purposes, just reload the same track
+    this.loadDemoTrack();
   }
 
   updateUI() {
@@ -134,21 +151,15 @@ class WaxRadio {
       this.updateTimer();
       
       if (this.timeLeft <= 0) {
-        this.nextTrack();
-      }
-    }, 1000);
-
-    // Auto-play the track
-    if (this.audioPlayer) {
-      this.audioPlayer.play().catch(e => {
-        console.log('Auto-play prevented:', e);
-        // Show play button if auto-play is blocked
+        // Don't auto-advance, just stop playback
+        this.audioPlayer.pause();
         this.isPlaying = false;
         this.updatePlayButton();
-      });
-      this.isPlaying = true;
-      this.updatePlayButton();
-    }
+        this.stopTimer();
+        this.timeLeft = 30;
+        this.updateTimer();
+      }
+    }, 1000);
   }
 
   updateTimer() {
@@ -196,10 +207,8 @@ class WaxRadio {
           showCreditsEarned(response.data.creditsEarned);
         }
 
-        // Auto-advance to next track after voting
-        setTimeout(() => {
-          this.nextTrack();
-        }, 1500);
+        // Show vote confirmation without auto-advancing
+        showSuccess(`Vote recorded! +${response.data.creditsEarned} credits`);
       }
     } catch (error) {
       console.error('Error voting:', error);
@@ -234,9 +243,14 @@ class WaxRadio {
     if (this.isPlaying) {
       this.audioPlayer.pause();
       this.isPlaying = false;
+      this.stopTimer();
     } else {
-      this.audioPlayer.play().catch(e => console.error('Play error:', e));
+      this.audioPlayer.play().catch(e => {
+        console.error('Play error:', e);
+        showError('Audio playback failed - please try again');
+      });
       this.isPlaying = true;
+      this.startTimer();
     }
     
     this.updatePlayButton();
@@ -253,6 +267,7 @@ class WaxRadio {
   }
 
   nextTrack() {
+    // For demo, just restart the same track
     this.stopTimer();
     
     if (this.audioPlayer) {
@@ -261,18 +276,9 @@ class WaxRadio {
     }
     
     this.isPlaying = false;
+    this.timeLeft = 30;
+    this.updateTimer();
     this.updatePlayButton();
-    
-    // Add fade out animation
-    const player = document.getElementById('radioPlayer');
-    if (player) {
-      player.style.opacity = '0.5';
-      setTimeout(() => {
-        player.style.opacity = '1';
-      }, 300);
-    }
-    
-    this.loadNextTrack();
   }
 
   previousTrack() {
@@ -352,6 +358,24 @@ function toggleHeart() {
 function addToPlaylist() {
   if (window.waxRadio) {
     window.waxRadio.addToPlaylist();
+  }
+}
+
+function addToSpotifyPlaylist() {
+  if (window.waxRadio && window.waxRadio.currentTrack) {
+    // Direct link to Spotify track
+    const spotifyUrl = window.waxRadio.currentTrack.spotify_link;
+    if (spotifyUrl) {
+      window.open(spotifyUrl, '_blank');
+      
+      // Optional: Record that user clicked to add to playlist
+      if (window.waxRadio.currentTrack.id) {
+        // You could add API call here to track playlist additions
+        showSuccess('Opening Spotify! Add this track to your playlist to earn credits.');
+      }
+    } else {
+      showError('Spotify link not available for this track');
+    }
   }
 }
 

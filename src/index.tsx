@@ -81,6 +81,13 @@ app.get('/', (c) => {
           </button>
         </div>
 
+        <div className="playlist-section">
+          <button className="playlist-add-btn" id="addToPlaylistBtn" onclick="addToSpotifyPlaylist()">
+            <i className="fab fa-spotify"></i>
+            Add to Playlist
+          </button>
+        </div>
+
         <div className="timer-section">
           <div className="timer-circle">
             <span className="timer-number" id="timerNumber">24</span>
